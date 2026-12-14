@@ -1,8 +1,12 @@
+const GEMINI_API_KEY = "Cant show in commit";
+
 const passageInput = document.getElementById("passageInput");
 const wordCount = document.getElementById("wordCount");
 const statusMsg = document.getElementById("statusMsg");
 const generateBtn = document.getElementById("generateBtn");
 const subTitle = document.getElementById("subTitle");
+const qCount = document.getElementById("qCount");
+const qDiff = document.getElementById("qDiff");
 
 const setupView = document.getElementById("setupView");
 const loadingView = document.getElementById("loadingView");
@@ -89,6 +93,82 @@ function showResults() {
     showView("result");
 }
 
+function normalizeQuestions(raw, count) {
+    const list = Array.isArray(raw) ? raw.slice(0, count) : [];
+    return list.map((item, idx) => {
+        const opts = Array.isArray(item && item.options) ? item.options.slice(0, 4).map(String) : [];
+        while (opts.length < 4) {
+            opts.push("Option " + (opts.length + 1));
+        }
+        const ans = Number.isInteger(item && item.answer) && item.answer >= 0 && item.answer <= 3
+            ? item.answer
+            : 0;
+        return {
+            question: String((item && item.question) || ("Question " + (idx + 1))),
+            options: opts,
+            answer: ans
+        };
+    });
+}
+
+async function fetchMCQs(passage, count, difficulty) {
+    const prompt =
+        "Create exactly " +
+        count +
+        " " +
+        difficulty +
+        " multiple-choice questions based only on this passage. Return valid JSON only with this shape: " +
+        '[{"question":"...","options":["...","...","...","..."],"answer":0}] where answer is 0..3.\n\nPassage:\n' +
+        passage;
+
+    const payload = JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+            temperature: 0.3,
+            responseMimeType: "application/json"
+        }
+    });
+
+    const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+    let lastError = "Could not generate questions.";
+
+    for (let i = 0; i < models.length; i++) {
+        const model = models[i];
+        const url =
+            "https://generativelanguage.googleapis.com/v1beta/models/" +
+            model +
+            ":generateContent?key=" +
+            encodeURIComponent(GEMINI_API_KEY);
+
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload
+        });
+
+        if (!res.ok) {
+            lastError = "API error (" + res.status + ") on " + model + ".";
+            if (res.status === 404 && i < models.length - 1) {
+                continue;
+            }
+            throw new Error(lastError);
+        }
+
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const clean = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+        const parsed = JSON.parse(clean);
+        const items = normalizeQuestions(Array.isArray(parsed) ? parsed : parsed?.questions, count);
+
+        if (!items.length) {
+            throw new Error("Invalid question format returned.");
+        }
+        return items;
+    }
+
+    throw new Error(lastError);
+}
+
 passageInput.addEventListener("input", () => {
     const text = passageInput.value.trim();
     const words = text ? text.split(/\s+/).length : 0;
@@ -96,35 +176,34 @@ passageInput.addEventListener("input", () => {
     statusMsg.textContent = "";
 });
 
-generateBtn.addEventListener("click", () => {
+generateBtn.addEventListener("click", async () => {
     const text = passageInput.value.trim();
     if (!text) {
         statusMsg.textContent = "Please enter a passage first.";
         return;
     }
+    const key = String(GEMINI_API_KEY || "").trim();
+    if (!key || key === "YOUR_API_KEY_HERE") {
+        statusMsg.textContent = "Set GEMINI_API_KEY in script.js to test.";
+        return;
+    }
+
     statusMsg.textContent = "";
     subTitle.textContent = "Generating MCQs...";
     showView("loading");
 
-    setTimeout(() => {
-        questions = [
-            {
-                question: "What is the main focus of the passage you provided?",
-                options: [
-                    "Key concepts from the source text",
-                    "Unrelated external history",
-                    "Software license terms",
-                    "Weather forecasts"
-                ],
-                answer: 0
-            }
-        ];
+    try {
+        questions = await fetchMCQs(text, Number(qCount.value), qDiff.value);
         currentIndex = 0;
         answers = {};
         subTitle.textContent = "Active MCQ Assessment";
         showView("exam");
         renderQuestion();
-    }, 500);
+    } catch (err) {
+        subTitle.textContent = "Passage to MCQ";
+        showView("setup");
+        statusMsg.textContent = err.message || "Could not generate questions.";
+    }
 });
 
 prevBtn.addEventListener("click", () => {
