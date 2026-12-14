@@ -49,6 +49,45 @@
             <h2 id="loadTitle">Generating MCQs...</h2>
             <p id="loadSub">Reading passage and building questions</p>
         </section>
+
+        <section id="examView" class="card exam-card hidden">
+            <div class="card-head">
+                <span id="qProgress" class="label">QUESTION 1 OF 1</span>
+                <span id="answeredCount" class="words">0 answered</span>
+            </div>
+
+            <div class="progress-track">
+                <div id="progressBar" class="progress-fill"></div>
+            </div>
+
+            <div class="exam-body">
+                <h2 id="questionText" class="q-text"></h2>
+                <div id="optionsBox" class="options"></div>
+            </div>
+
+            <div class="card-foot">
+                <button id="prevBtn" class="btn-secondary">Previous</button>
+                <button id="nextBtn" class="btn-primary">Next Question</button>
+            </div>
+        </section>
+
+        <section id="resultView" class="card result-card hidden">
+            <div class="card-head">
+                <span class="label">EXAM RESULTS</span>
+                <span id="scorePercent" class="words">0%</span>
+            </div>
+
+            <div class="score-banner">
+                <h2 id="scoreText">Score: 0 / 0</h2>
+            </div>
+
+            <div id="reviewList" class="review-list"></div>
+
+            <div class="card-foot">
+                <button id="retakeBtn" class="btn-secondary">Retake Exam</button>
+                <button id="newBtn" class="btn-primary">New Passage</button>
+            </div>
+        </section>
     </main>
 
     <script src="script.js"></script>
