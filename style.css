@@ -25,6 +25,7 @@ body {
     padding: 0 28px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     border-bottom: 1px solid #2563eb;
     flex-shrink: 0;
 }
@@ -47,6 +48,21 @@ body {
 .subtitle {
     font-size: 13px;
     opacity: 0.9;
+}
+
+.btn-clear {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 5px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-clear:hover {
+    background: rgba(255, 255, 255, 0.25);
 }
 
 .stage {

@@ -4,6 +4,7 @@ const passageInput = document.getElementById("passageInput");
 const wordCount = document.getElementById("wordCount");
 const statusMsg = document.getElementById("statusMsg");
 const generateBtn = document.getElementById("generateBtn");
+const clearBtn = document.getElementById("clearBtn");
 const subTitle = document.getElementById("subTitle");
 const qCount = document.getElementById("qCount");
 const qDiff = document.getElementById("qDiff");
@@ -36,6 +37,7 @@ function showView(viewName) {
     loadingView.classList.toggle("hidden", viewName !== "loading");
     examView.classList.toggle("hidden", viewName !== "exam");
     resultView.classList.toggle("hidden", viewName !== "result");
+    clearBtn.classList.toggle("hidden", viewName !== "setup");
 }
 
 function renderQuestion() {
@@ -176,6 +178,13 @@ passageInput.addEventListener("input", () => {
     statusMsg.textContent = "";
 });
 
+clearBtn.addEventListener("click", () => {
+    passageInput.value = "";
+    wordCount.textContent = "0 words";
+    statusMsg.textContent = "";
+    passageInput.focus();
+});
+
 generateBtn.addEventListener("click", async () => {
     const text = passageInput.value.trim();
     if (!text) {
@@ -234,3 +243,5 @@ newBtn.addEventListener("click", () => {
     subTitle.textContent = "Passage to MCQ";
     showView("setup");
 });
+
+showView("setup");
