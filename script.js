@@ -1,5 +1,4 @@
-const GEMINI_API_KEY = "Cant show in commit";
-
+const GEMINI_API_KEY = window.GEMINI_API_KEY || "";
 const passageInput = document.getElementById("passageInput");
 const wordCount = document.getElementById("wordCount");
 const statusMsg = document.getElementById("statusMsg");
