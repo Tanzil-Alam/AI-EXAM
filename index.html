@@ -17,7 +17,35 @@
         </div>
     </header>
 
-    <main class="stage"></main>
+    <main class="stage">
+        <section id="setupView" class="card setup-card">
+            <div class="card-head">
+                <span class="label">SOURCE PASSAGE</span>
+                <div class="controls">
+                    <select id="qCount">
+                        <option value="5">5 MCQs</option>
+                        <option value="8" selected>8 MCQs</option>
+                        <option value="10">10 MCQs</option>
+                    </select>
+                    <select id="qDiff">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                    <span id="wordCount" class="words">0 words</span>
+                </div>
+            </div>
+
+            <textarea id="passageInput" placeholder="Insert chapter, notes, or book text..."></textarea>
+
+            <div class="card-foot">
+                <span id="statusMsg" class="status"></span>
+                <button id="generateBtn" class="btn-primary">GENERATE EXAM</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
 </body>
 
 </html>
