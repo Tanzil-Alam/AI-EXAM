@@ -21,6 +21,10 @@ Examiner is a web app I built to turn raw study passages, chapter notes, or book
 - Handles missing keys, bad status codes, or empty responses by sending you back to the setup screen with a clear message instead of crashing
 - And in code, Its a little bit, Like For javascript errors and bug fixing. But Yeah, Its about 20%
 
+## How I used AI in coding
+
+I used AI to help me about JS, I'am not a PRO in JS, I'am a begginer. Like I asked, "How to add API key from .env in JS?"  This type of questions are asked. That's it, About 20% Maximum, since it was too long code.
+
 ## My Idea
 - Make self-testing fast and frictionless right after reading notes or chapters
 - Keep the UI clean, tight, and focused on one question at a time instead of a cluttered page
